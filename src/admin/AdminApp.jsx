@@ -70,6 +70,9 @@ function Messages() {
 function Login({ error }) {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [locked, setLocked] = useState(false)
+  useEffect(() => { if (localMode) supabase.auth.needsPassword().then(setLocked) }, [])
+  const open = localMode && !locked
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMsg('')
     const { email, password } = Object.fromEntries(new FormData(e.currentTarget))
@@ -82,11 +85,13 @@ function Login({ error }) {
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
         <h1 className="h-display text-center text-3xl">JUBY CLUB</h1>
         <p className="eyebrow text-center">Administration</p>
-        {localMode ? <p className="text-center text-sm text-white/60">Local mode: no password needed. Data stays on this computer.</p> : <>
-        <input className="input" name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="username" />
+        {open ? <p className="text-center text-sm text-white/60">Local mode: no password needed. Data stays on this computer.</p> : <>
+        {localMode
+          ? <input className="input" name="email" placeholder="User name or email (optional)" aria-label="User name or email" autoComplete="username" />
+          : <input className="input" name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="username" />}
         <input className="input" name="password" type="password" required placeholder="Password" aria-label="Password" autoComplete="current-password" />
         </>}
-        <button className="btn-gold w-full" disabled={busy}>{localMode ? 'Enter admin' : 'Sign in'}</button>
+        <button className="btn-gold w-full" disabled={busy}>{open ? 'Enter admin' : 'Sign in'}</button>
         {(msg || error) && <p role="alert" className="text-center text-sm text-red-300">{msg || error}</p>}
       </form>
     </div>

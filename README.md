@@ -4,7 +4,7 @@ Vite + React + Tailwind + lucide-react · Supabase (Postgres, Auth, Storage, Rea
 
 ## Local mode (bla Supabase)
 Double-click `start.command` (wla `npm install && npm run local`).
-- Site: http://localhost:5173 — Admin: http://localhost:5173/admin ("Enter admin", bla password)
+- Site: http://localhost:5173 — Admin: http://localhost:5173/admin (login ila kayn `LOCAL_ADMIN_PASSWORD` f `.env`; ila khawi, "Enter admin")
 - Data f `local-data/db.json`, tsawer f `local-data/uploads`.
 - Hadchi ghir l-tajriba: ma kaytnqelch automatiquement l Supabase mn be3d.
 
