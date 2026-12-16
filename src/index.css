@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ink text-white/90 font-sans antialiased; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-gold; }
+  [dir='rtl'] * { letter-spacing: 0 !important; }
+  :lang(ar) { font-family: 'Alexandria', sans-serif !important; }
+  :lang(ar) .h-display { line-height: 1.55; }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+  .h-display { @apply font-display font-semibold leading-tight text-white; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.35em] text-gold; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition disabled:opacity-50; }
+  .btn-gold { @apply btn bg-gradient-to-r from-gold to-gold-light text-ink hover:brightness-110; }
+  .btn-line { @apply btn border border-gold/50 text-gold-light hover:bg-gold/10; }
+  .card { @apply overflow-hidden rounded-2xl border border-line bg-panel transition duration-500; }
+  .card-hover { @apply hover:-translate-y-1 hover:border-gold/60 hover:shadow-2xl hover:shadow-gold/10; }
+  .input { @apply w-full rounded-lg border border-line bg-black/40 px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none; }
+  .felt { background: radial-gradient(120% 90% at 70% 10%, rgba(201,162,75,.22), transparent 55%), radial-gradient(90% 90% at 20% 100%, rgba(20,90,60,.35), transparent 60%), #0c0c0f; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+}
+@keyframes heroZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.hero-zoom { animation: heroZoom 2.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .hero-zoom { animation: none; } html { scroll-behavior: auto; } }
+
+/* Sponsors banner: a continuous loop that pauses under the pointer and stays still for reduced motion. */
+.marquee-track { animation: marquee linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}
