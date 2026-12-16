@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from '../components/icons'
-import { MediaPicker } from './Media'
+import { MediaPicker } from './Media.jsx'
 
 const LANGS = [['en', 'English'], ['fr', 'Français'], ['ar', 'العربية']]
 
