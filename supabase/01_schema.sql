@@ -1,4 +1,4 @@
--- JUBY CLUB : schema + RLS + storage. Run once in Supabase > SQL Editor.
+-- JUBY CLUB : schema + RLS + storage. Safe to re-run in Supabase > SQL Editor.
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
@@ -12,7 +12,7 @@ create or replace function public.touch_updated_at() returns trigger language pl
 as $$ begin new.updated_at = now(); return new; end $$;
 
 -- Translatable columns are jsonb: {"en": "...", "fr": "...", "ar": "..."}
-create table public.branches (
+create table if not exists public.branches (
   id uuid primary key default gen_random_uuid(),
   name jsonb not null default '{}', city jsonb default '{}', tagline jsonb default '{}',
   description jsonb default '{}', facilities jsonb default '{}', services jsonb default '{}',
@@ -23,7 +23,7 @@ create table public.branches (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.founders (
+create table if not exists public.founders (
   id uuid primary key default gen_random_uuid(),
   name text not null default '', role jsonb default '{}', bio jsonb default '{}', photo_url text,
   instagram text, facebook text, linkedin text,
@@ -31,10 +31,10 @@ create table public.founders (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.team_members (like public.founders including all);
-alter table public.team_members add column branch_id uuid references public.branches(id) on delete set null;
+create table if not exists public.team_members (like public.founders including all);
+alter table public.team_members add column if not exists branch_id uuid references public.branches(id) on delete set null;
 
-create table public.partners (
+create table if not exists public.partners (
   id uuid primary key default gen_random_uuid(),
   name text not null default '', description jsonb default '{}', logo_url text, photo_url text,
   website text, instagram text, facebook text,
@@ -42,7 +42,7 @@ create table public.partners (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.tournaments (
+create table if not exists public.tournaments (
   id uuid primary key default gen_random_uuid(),
   title jsonb not null default '{}', description jsonb default '{}', category jsonb default '{}',
   phase text not null default 'past' check (phase in ('past','current','upcoming')),
@@ -54,7 +54,7 @@ create table public.tournaments (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.programs (
+create table if not exists public.programs (
   id uuid primary key default gen_random_uuid(),
   title jsonb not null default '{}', description jsonb default '{}', details jsonb default '{}',
   cover_url text, gallery jsonb not null default '[]',
@@ -66,17 +66,25 @@ create table public.programs (
   status text not null default 'draft' check (status in ('draft','announcement','published','archived')),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-create table public.events (like public.programs including all);
-alter table public.events add foreign key (branch_id) references public.branches(id) on delete set null;
+create table if not exists public.events (like public.programs including all);
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.events'::regclass and contype = 'f' and conname = 'events_branch_id_fkey'
+  ) then
+    alter table public.events add constraint events_branch_id_fkey foreign key (branch_id) references public.branches(id) on delete set null;
+  end if;
+end $$;
 
-create table public.facilities (
+create table if not exists public.facilities (
   id uuid primary key default gen_random_uuid(),
   title jsonb not null default '{}', description jsonb default '{}', image_url text,
   position int not null default 0, status text not null default 'draft' check (status in ('draft','published','archived')),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.gallery_items (
+create table if not exists public.gallery_items (
   id uuid primary key default gen_random_uuid(),
   image_url text, caption jsonb default '{}',
   branch_id uuid references public.branches(id) on delete set null,
@@ -84,7 +92,7 @@ create table public.gallery_items (
   created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
 
-create table public.social_links (
+create table if not exists public.social_links (
   id uuid primary key default gen_random_uuid(),
   platform text not null default 'instagram', url text not null default '',
   position int not null default 0, status text not null default 'draft' check (status in ('draft','published','archived')),
@@ -92,18 +100,18 @@ create table public.social_links (
 );
 
 -- Homepage / About / Settings: public reads "documents", admins edit "document_drafts" then publish.
-create table public.documents (
+create table if not exists public.documents (
   key text primary key, data jsonb not null default '{}', updated_at timestamptz not null default now()
 );
-create table public.document_drafts (like public.documents including all);
+create table if not exists public.document_drafts (like public.documents including all);
 
-create table public.media (
+create table if not exists public.media (
   id uuid primary key default gen_random_uuid(),
   path text not null unique, url text not null, name text not null default '',
   size int, width int, height int, created_at timestamptz not null default now()
 );
 
-create table public.contact_messages (
+create table if not exists public.contact_messages (
   id uuid primary key default gen_random_uuid(),
   name text not null, email text, phone text, message text not null,
   handled boolean not null default false, created_at timestamptz not null default now()
@@ -116,19 +124,25 @@ begin
   foreach t in array array['branches','founders','team_members','partners','tournaments','programs','events','facilities','gallery_items','social_links'] loop
     visible := case when t in ('programs','events') then 'status in (''published'',''announcement'')' else 'status = ''published''' end;
     execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists public_read on public.%I', t);
     execute format('create policy public_read on public.%I for select using (%s)', t, visible);
+    execute format('drop policy if exists admin_all on public.%I', t);
     execute format('create policy admin_all on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+    execute format('drop trigger if exists touch on public.%I', t);
     execute format('create trigger touch before update on public.%I for each row execute function public.touch_updated_at()', t);
   end loop;
   foreach t in array array['documents','document_drafts','media','contact_messages','admins'] loop
     execute format('alter table public.%I enable row level security', t);
   end loop;
   foreach t in array array['documents','document_drafts','media','contact_messages'] loop
+    execute format('drop policy if exists admin_all on public.%I', t);
     execute format('create policy admin_all on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
   end loop;
 end $$;
+drop policy if exists public_read on public.documents;
 create policy public_read on public.documents for select using (true);
 -- Admin list is managed only from the SQL editor; a user can only see his own row.
+drop policy if exists own_row on public.admins;
 create policy own_row on public.admins for select to authenticated using (user_id = auth.uid());
 -- contact_messages has no public insert: the Express API inserts with the service_role key.
 
@@ -178,9 +192,13 @@ grant execute on function public.is_admin() to anon, authenticated;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('media', 'media', true, 10485760, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do nothing;
+drop policy if exists media_admin_select on storage.objects;
 create policy media_admin_select on storage.objects for select to authenticated using (bucket_id = 'media' and public.is_admin());
+drop policy if exists media_admin_insert on storage.objects;
 create policy media_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
+drop policy if exists media_admin_update on storage.objects;
 create policy media_admin_update on storage.objects for update to authenticated using (bucket_id = 'media' and public.is_admin());
+drop policy if exists media_admin_delete on storage.objects;
 create policy media_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'media' and public.is_admin());
 
 -- ---------- Realtime ----------
@@ -189,7 +207,12 @@ declare t text;
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
     foreach t in array array['branches','founders','team_members','partners','tournaments','programs','events','facilities','gallery_items','social_links','documents'] loop
-      execute format('alter publication supabase_realtime add table public.%I', t);
+      if not exists (
+        select 1 from pg_publication_tables
+        where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+      ) then
+        execute format('alter publication supabase_realtime add table public.%I', t);
+      end if;
     end loop;
   end if;
 end $$;
