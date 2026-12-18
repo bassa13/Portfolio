@@ -57,5 +57,5 @@ npm run dev             # site: http://localhost:5173  admin: http://localhost:5
 
 ## Login dyal l-Admin (local)
 - Link: http://localhost:5173/admin
-- Username: `admin` (optionnel)
+- Email: `admin@jubyclub.com`
 - Password: `tarfaYA2012`

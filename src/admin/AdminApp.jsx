@@ -4,7 +4,7 @@ import { localMode, supabase } from '../lib/supabase'
 import { ExternalLink, LogOut, Menu } from '../components/icons'
 import Collection from './Collection'
 import { SectionsEditor, SettingsEditor } from './Documents'
-import MediaLibrary from './Media.jsx'
+import MediaLibrary from './Media'
 
 const MENU = [
   ['', 'Dashboard'], ['homepage', 'Homepage'], ['hero', 'Hero Section'], ['about', 'About Juby Club'], ['branches', 'Branches'],
@@ -67,38 +67,29 @@ function Messages() {
   )
 }
 
-function Login({ error, onAttempt }) {
+function Login({ error }) {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [locked, setLocked] = useState(false)
   useEffect(() => { if (localMode) supabase.auth.needsPassword().then(setLocked) }, [])
   const open = localMode && !locked
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setMsg(''); onAttempt?.()
-    try {
-      const form = Object.fromEntries(new FormData(e.currentTarget))
-      const email = typeof form.email === 'string' ? form.email.trim() : undefined
-      const password = typeof form.password === 'string' ? form.password : undefined
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setMsg(error.message)
-    } catch (err) {
-      setMsg(err?.message || 'Unable to sign in. Check your connection and Supabase settings.')
-    } finally {
-      setBusy(false)
-    }
+    e.preventDefault(); setBusy(true); setMsg('')
+    const { email, password } = Object.fromEntries(new FormData(e.currentTarget))
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) setMsg(error.message)
+    setBusy(false)
   }
   return (
     <div className="felt grid min-h-screen place-items-center p-6">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-8">
-        <h1 className="h-display text-center text-3xl">JUBY CLUB</h1>
+      <form onSubmit={submit} className="card w-full max-w-xl space-y-6 p-8 sm:p-14">
+        <h1 className="h-display text-center text-5xl sm:text-6xl">JUBY CLUB</h1>
         <p className="eyebrow text-center">Administration</p>
         {open ? <p className="text-center text-sm text-white/60">Local mode: no password needed. Data stays on this computer.</p> : <>
-        {localMode
-          ? <input className="input" name="email" placeholder="User name or email (optional)" aria-label="User name or email" autoComplete="username" />
-          : <input className="input" name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="username" />}
-        <input className="input" name="password" type="password" required placeholder="Password" aria-label="Password" autoComplete="current-password" />
+        <input className="input !py-4 !text-lg" name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="username" />
+        <input className="input !py-4 !text-lg" name="password" type="password" required placeholder="Password" aria-label="Password" autoComplete="current-password" />
         </>}
-        <button className="btn-gold w-full" disabled={busy}>{busy ? 'Signing in…' : open ? 'Enter admin' : 'Sign in'}</button>
+        <button className="btn-gold w-full !py-4 !text-lg" disabled={busy}>{open ? 'Enter admin' : 'Sign in'}</button>
         {(msg || error) && <p role="alert" className="text-center text-sm text-red-300">{msg || error}</p>}
       </form>
     </div>
@@ -114,35 +105,24 @@ export default function AdminApp() {
     document.title = 'Admin | JUBY CLUB'
     document.documentElement.dir = 'ltr'
     document.documentElement.lang = 'en'
-    let active = true
     let lastUser
     const check = async (session) => {
-      if (!active) return
       const id = session?.user?.id || null
       if (id === lastUser) return
       lastUser = id
       if (!id) return setAuth((a) => ({ state: 'out', error: a.error }))
-      try {
-        const { data, error } = await supabase.rpc('is_admin')
-        if (!active) return
-        if (data === true) return setAuth({ state: 'in', email: session.user.email })
-        setAuth({ state: 'out', error: error?.message || 'This account is not an administrator.' })
-      } catch (err) {
-        if (!active) return
-        setAuth({ state: 'out', error: err?.message || 'Could not verify administrator status.' })
-      }
-      supabase.auth.signOut().catch(() => {})
+      const { data, error } = await supabase.rpc('is_admin')
+      if (data === true) return setAuth({ state: 'in', email: session.user.email })
+      setAuth({ state: 'out', error: error?.message || 'This account is not an administrator.' })
+      supabase.auth.signOut()
     }
     // setTimeout: supabase-js must not be called synchronously inside this callback.
     const { data } = supabase.auth.onAuthStateChange((_, session) => setTimeout(() => check(session), 0))
-    supabase.auth.getSession?.().then(({ data: { session } }) => check(session)).catch(() => {
-      if (active) setAuth({ state: 'out', error: '' })
-    })
-    return () => { active = false; data.subscription.unsubscribe() }
+    return () => data.subscription.unsubscribe()
   }, [])
 
   if (auth.state === 'loading') return <p className="p-10">Loading…</p>
-  if (auth.state === 'out') return <Login error={auth.error} onAttempt={() => setAuth((a) => ({ ...a, error: '' }))} />
+  if (auth.state === 'out') return <Login error={auth.error} />
   return (
     <div className="min-h-screen lg:flex">
       <aside className="border-line bg-black lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-r">
