@@ -54,3 +54,8 @@ npm run dev             # site: http://localhost:5173  admin: http://localhost:5
 
 ## Tests
 `tests/run_rls.sh` (PostgreSQL local): kayt2akked belli visiteur ma kaychoufch drafts w ma kaybeddel walo.
+
+## Login dyal l-Admin (local)
+- Link: http://localhost:5173/admin
+- Username: `admin` (optionnel)
+- Password: `tarfaYA2012`
