@@ -4,5 +4,4 @@ local-data
 .env
 .env.*
 !.env.example
-.vercel
 __pycache__

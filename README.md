@@ -1,6 +1,6 @@
 # JUBY CLUB – Website + Admin Dashboard
 
-Vite + React + Tailwind + lucide-react · Supabase (Postgres, Auth, Storage, Realtime) · Node/Express (`/api`) · Vercel
+Vite + React + Tailwind + lucide-react · Supabase (Postgres, Auth, Storage, Realtime) · Node/Express (`/api`) · Replit
 
 ## Local mode (bla Supabase)
 Double-click `start.command` (wla `npm install && npm run local`).
@@ -23,15 +23,13 @@ npm install
 npm run dev             # site: http://localhost:5173  admin: http://localhost:5173/admin
 ```
 
-## 3. GitHub + Vercel
+## 3. GitHub + Replit
 1. Push l-project l GitHub (`.env` ma kaytla3ch, rah f `.gitignore`).
-2. Vercel > Add New > Project > import repo (framework: Vite).
-3. Environment Variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL` (l-domaine dyalek).
-4. Deploy.
+2. Replit > Import from GitHub.
+3. Secrets (Environment Variables): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL` (l-domaine dyalek).
+4. Deploy (Autoscale): Build `npm run build` · Run `npm start` (port `5000`).
 
 `SUPABASE_SERVICE_ROLE_KEY` sirri: ma t7ettoch f code w ma tzidch lih `VITE_`.
-
-**Mola7ada:** Vercel Hobby (gratuit) mkhsses ghir l-isti3mal non commercial. L site dyal société (SARL) khass Vercel Pro, wla hébergeur akhor.
 
 ## Kifach katkhdem l-Admin
 - **Homepage / About / Hero / Contact / SEO / Settings**: Save draft → Preview → Publish.
