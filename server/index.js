@@ -5,6 +5,7 @@ import { app } from './app.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = path.join(root, 'dist')
+const publicDir = path.join(root, 'public')
 
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -14,6 +15,7 @@ app.use((_req, res, next) => {
 })
 
 app.use(express.static(distDir))
+app.use(express.static(publicDir))
 
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next()
