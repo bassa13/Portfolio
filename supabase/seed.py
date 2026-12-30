@@ -21,7 +21,7 @@ ins("branches", [
   "description": L("The home of Juby Club, where our story started: billiards tables, a club atmosphere and regular activities in Tarfaya.",
      "Le berceau de Juby Club, là où tout a commencé : tables de billard, ambiance de club et activités régulières à Tarfaya.",
      "منبع جوبي كلوب حيث بدأت قصتنا: طاولات البلياردو وأجواء النادي وأنشطة منتظمة في طرفاية."),
-  "map_query": "Tarfaya, Morocco", "status": "published"},
+  "map_query": "Tarfaya, Morocco", "cover_url": "/branches/juby-club-tarfaya.jpg", "status": "published"},
  {"name": L("Juby Club Laayoune","Juby Club Laâyoune","جوبي كلوب العيون"), "city": L("Laâyoune","Laâyoune","العيون"),
   "tagline": L("Our second branch","Notre deuxième antenne","فرعنا الثاني"),
   "description": L("Our second branch, bringing Juby Club facilities, services and tournaments to Laâyoune.",
