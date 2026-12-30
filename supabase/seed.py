@@ -27,7 +27,7 @@ ins("branches", [
   "description": L("Our second branch, bringing Juby Club facilities, services and tournaments to Laâyoune.",
      "Notre deuxième antenne, qui apporte les équipements, services et tournois de Juby Club à Laâyoune.",
      "فرعنا الثاني الذي ينقل مرافق جوبي كلوب وخدماته وبطولاته إلى العيون."),
-  "map_query": "Laayoune, Morocco", "status": "published"},
+  "map_query": "Laayoune, Morocco", "cover_url": "/branches/juby-club-laayoune.jpg", "status": "published"},
 ])
 role = L("Co-Founder","Cofondateur","شريك مؤسس")
 ins("founders", [
