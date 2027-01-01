@@ -48,7 +48,7 @@ export function PartnerCard({ item }) {
   return (
     <article className="card card-hover flex h-full flex-col items-center p-6 text-center">
       {item.photo_url && <Img src={item.photo_url} alt="" className="-mx-6 -mt-6 mb-5 h-36 w-[calc(100%+3rem)] max-w-none" />}
-      {item.logo_url ? <Img contain src={item.logo_url} alt={item.name} className="h-24 w-full" /> : <h3 className="h-display py-6 text-2xl">{item.name}</h3>}
+      {item.logo_url ? <div className="flex h-28 w-full items-center justify-center rounded-xl bg-white p-4"><Img contain src={item.logo_url} alt={item.name} className="max-h-full max-w-full" /></div> : <h3 className="h-display py-6 text-2xl">{item.name}</h3>}
       {item.logo_url && <h3 className="h-display mt-4 text-lg">{item.name}</h3>}
       <p className="mt-2 flex-1 text-sm text-white/55">{tr(item.description)}</p>
       <div className="mt-4 flex flex-col items-center gap-3">

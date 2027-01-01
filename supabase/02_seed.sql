@@ -12,6 +12,13 @@ insert into public.founders (bio, name, position, role, status) values
   ('{"en": "Co-Founder of Juby Club and a young entrepreneur from Tarfaya with a passion for billiards.", "fr": "Cofondateur de Juby Club, jeune entrepreneur de Tarfaya passionné de billard.", "ar": "شريك مؤسس لجوبي كلوب، مقاول شاب من طرفاية شغوف بالبلياردو."}', 'Najib En-Niar', 2, '{"en": "Co-Founder", "fr": "Cofondateur", "ar": "شريك مؤسس"}', 'published');
 end if; end $seed$;
 
+do $seed$ begin if not exists (select 1 from public.partners) then
+insert into public.partners (logo_url, name, position, status) values
+  ('/partners/next-phone.png', 'NEXT PHONE', 1, 'published'),
+  ('/partners/cpp.png', 'CPP', 2, 'published'),
+  ('/partners/brikmai-construction.png', 'STE BRIKMAI CONSTRUCTION', 3, 'published');
+end if; end $seed$;
+
 do $seed$ begin if not exists (select 1 from public.facilities) then
 insert into public.facilities (position, status, title) values
   (1, 'published', '{"en": "English 8-Ball tables", "fr": "Tables English 8-Ball", "ar": "طاولات 8-Ball الإنجليزية"}'),

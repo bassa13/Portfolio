@@ -49,6 +49,11 @@ fac = [
  L("Electronic TV scoreboards","Tableaux de score TV électroniques","لوحات نتائج إلكترونية على الشاشة"),
  L("Training and competition","Entraînement et compétition","مرافق للتدريب والمنافسة"),
 ]
+ins("partners", [
+ {"name": "NEXT PHONE", "logo_url": "/partners/next-phone.png", "status": "published"},
+ {"name": "CPP", "logo_url": "/partners/cpp.png", "status": "published"},
+ {"name": "STE BRIKMAI CONSTRUCTION", "logo_url": "/partners/brikmai-construction.png", "status": "published"},
+])
 ins("facilities", [{"title": t, "status": "published"} for t in fac])
 progs = [
  (L("Regional Billiards Circuit","Circuit régional de billard","الدوري الجهوي للبلياردو"), L("A regional circuit for players across the region.","Un circuit régional pour les joueurs de la région.","دوري جهوي للاعبي المنطقة.")),
