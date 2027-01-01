@@ -53,6 +53,10 @@ ins("partners", [
  {"name": "NEXT PHONE", "logo_url": "/partners/next-phone.png", "status": "published"},
  {"name": "CPP", "logo_url": "/partners/cpp.png", "status": "published"},
  {"name": "STE BRIKMAI CONSTRUCTION", "logo_url": "/partners/brikmai-construction.png", "status": "published"},
+ {"name": "Association Les Amis de Tarfaya", "logo_url": "/partners/les-amis-de-tarfaya.png", "status": "published"},
+ {"name": "RACK N DISH", "logo_url": "/partners/rack-n-dish.png", "status": "published"},
+ {"name": "U.P.A \u2013 Ultimate Pool Association", "logo_url": "/partners/upa-morocco.jpg", "status": "published"},
+ {"name": "StreamAD", "logo_url": "/partners/streamad.png", "status": "published"},
 ])
 ins("facilities", [{"title": t, "status": "published"} for t in fac])
 progs = [

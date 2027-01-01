@@ -16,7 +16,11 @@ do $seed$ begin if not exists (select 1 from public.partners) then
 insert into public.partners (logo_url, name, position, status) values
   ('/partners/next-phone.png', 'NEXT PHONE', 1, 'published'),
   ('/partners/cpp.png', 'CPP', 2, 'published'),
-  ('/partners/brikmai-construction.png', 'STE BRIKMAI CONSTRUCTION', 3, 'published');
+  ('/partners/brikmai-construction.png', 'STE BRIKMAI CONSTRUCTION', 3, 'published'),
+  ('/partners/les-amis-de-tarfaya.png', 'Association Les Amis de Tarfaya', 4, 'published'),
+  ('/partners/rack-n-dish.png', 'RACK N DISH', 5, 'published'),
+  ('/partners/upa-morocco.jpg', 'U.P.A – Ultimate Pool Association', 6, 'published'),
+  ('/partners/streamad.png', 'StreamAD', 7, 'published');
 end if; end $seed$;
 
 do $seed$ begin if not exists (select 1 from public.facilities) then
